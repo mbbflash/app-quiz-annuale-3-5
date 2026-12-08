@@ -2743,15 +2743,21 @@
       if (!pin) return false;
       if (isFirebaseActive && firebaseDb && firebaseUid) {
         // Le regole accettano la scrittura solo se il PIN coincide con adminPin (impostato in console)
-        try {
-          await firebaseDb.ref(`admins/${firebaseUid}`).set(pin);
-          isOrganizerAuthed = true;
-          if (roomIsEmpty) initEmptyRoomAsOrganizer();
-          return true;
-        } catch (e) {
-          await new Promise((r) => setTimeout(r, 700));
-          return false;
+        // adminPin in console può essere salvato come testo o come numero: proviamo entrambi
+        const attempts = [pin];
+        if (/^\d+$/.test(pin) && String(Number(pin)) === pin) attempts.push(Number(pin));
+        for (const val of attempts) {
+          try {
+            await firebaseDb.ref(`admins/${firebaseUid}`).set(val);
+            isOrganizerAuthed = true;
+            if (roomIsEmpty) initEmptyRoomAsOrganizer();
+            return true;
+          } catch (e) {
+            console.warn("Verifica PIN Firebase:", e && e.code);
+          }
         }
+        await new Promise((r) => setTimeout(r, 700));
+        return false;
       }
       if (SHEETS_API_URL) {
         try {
@@ -2763,7 +2769,7 @@
         }
       }
       if (ORGANIZER_PIN_SHA256) return (await sha256Hex(pin)) === ORGANIZER_PIN_SHA256.toLowerCase();
-      showToast("PIN non configurato: imposta SHEETS_API_URL o ORGANIZER_PIN_SHA256.", "error");
+      showToast("Firebase non collegato" + (firebaseErrorMsg ? " (" + firebaseErrorMsg + ")" : "") + ": controlla accesso Anonimo e regole.", "error");
       return false;
     }
 
