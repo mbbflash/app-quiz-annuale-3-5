@@ -50,15 +50,16 @@ function ensureSheet_(ss, name, headers) {
 }
 
 function doGet() {
-  return json_({ ok: true, service: 'quiz-annuale-3-5' });
+  return json_({ ok: true, service: 'quiz-annuale-3-5', version: 2, pinConfigured: readAdminPin_() !== '' && readAdminPin_() !== 'CAMBIAMI' });
 }
 
 function doPost(e) {
   try {
     var b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    if (!checkPin_(b.pin)) {
+    var pinCheck = checkPin_(b.pin);
+    if (!pinCheck.ok) {
       Utilities.sleep(800); // rallenta i tentativi a caso
-      return json_({ ok: false, error: 'PIN errato' });
+      return json_(pinCheck);
     }
     switch (b.action) {
       case 'checkPin': return json_({ ok: true });
@@ -77,14 +78,20 @@ function json_(o) {
 }
 
 function checkPin_(pin) {
-  var vals = SpreadsheetApp.getActive().getSheetByName('Config').getDataRange().getValues();
+  var real = readAdminPin_();
+  if (real === '' || real === 'CAMBIAMI') return { ok: false, error: 'PIN non impostato nella scheda Config del foglio' };
+  if (String(pin || '').trim() !== real) return { ok: false, error: 'PIN errato' };
+  return { ok: true };
+}
+
+function readAdminPin_() {
+  var sh = SpreadsheetApp.getActive().getSheetByName('Config');
+  if (!sh) return '';
+  var vals = sh.getDataRange().getDisplayValues();
   for (var i = 1; i < vals.length; i++) {
-    if (String(vals[i][0]) === 'adminPin') {
-      var real = String(vals[i][1]);
-      return real !== '' && real !== 'CAMBIAMI' && String(pin || '') === real;
-    }
+    if (String(vals[i][0]).trim() === 'adminPin') return String(vals[i][1]).trim();
   }
-  return false;
+  return '';
 }
 
 function readQuestions_() {
