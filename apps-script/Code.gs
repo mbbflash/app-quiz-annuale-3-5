@@ -11,6 +11,14 @@
 
 var LETTERS = ['A', 'B', 'C', 'D'];
 
+// ID del Google Sheet usato come archivio (dall'URL del foglio, tra /d/ e /edit).
+// Così lo script funziona anche se non è stato creato dentro quel foglio.
+var SPREADSHEET_ID = '1KfMQ7rBEVwIf_1U1R5OAh7y59-za-hPy1ZOID_cp0kA';
+
+function ss_() {
+  return SpreadsheetApp.openById(SPREADSHEET_ID);
+}
+
 var SEED_QUESTIONS = [
   ["Storia", "In che anno è nata la community di Tre Quinti Trekking?", "2016", "2018", "2020", "2021", "B", "Dal 2018 condividiamo sentieri, fatica e risate, creando legami che sono diventati vere amicizie!"],
   ["Escursioni 2026", "Qual è stata l'ultima escursione in calendario a novembre 2026 prima della cena?", "Monte Sagro", "Monte Fiocca (21/11/2026)", "Monte Forato", "Monte Matanna", "B", "Il 21 novembre 2026 il gruppo ha salutato l'autunno sulle pendici del Monte Fiocca nelle Alpi Apuane!"],
@@ -28,7 +36,7 @@ var SEED_QUESTIONS = [
 ];
 
 function setup() {
-  var ss = SpreadsheetApp.getActive();
+  var ss = ss_();
   var cfg = ensureSheet_(ss, 'Config', ['chiave', 'valore']);
   if (cfg.getLastRow() < 2) {
     cfg.getRange(2, 1, 1, 2).setValues([['adminPin', 'CAMBIAMI']]);
@@ -50,7 +58,7 @@ function ensureSheet_(ss, name, headers) {
 }
 
 function doGet() {
-  return json_({ ok: true, service: 'quiz-annuale-3-5', version: 2, pinConfigured: readAdminPin_() !== '' && readAdminPin_() !== 'CAMBIAMI' });
+  return json_({ ok: true, service: 'quiz-annuale-3-5', version: 3, sheet: ss_().getName(), pinConfigured: readAdminPin_() !== '' && readAdminPin_() !== 'CAMBIAMI' });
 }
 
 function doPost(e) {
@@ -85,7 +93,7 @@ function checkPin_(pin) {
 }
 
 function readAdminPin_() {
-  var sh = SpreadsheetApp.getActive().getSheetByName('Config');
+  var sh = ss_().getSheetByName('Config');
   if (!sh) return '';
   var vals = sh.getDataRange().getDisplayValues();
   for (var i = 1; i < vals.length; i++) {
@@ -95,7 +103,7 @@ function readAdminPin_() {
 }
 
 function readQuestions_() {
-  var vals = SpreadsheetApp.getActive().getSheetByName('Domande').getDataRange().getValues();
+  var vals = ss_().getSheetByName('Domande').getDataRange().getValues();
   var out = [];
   for (var i = 1; i < vals.length; i++) {
     var r = vals[i];
@@ -114,7 +122,7 @@ function readQuestions_() {
 
 function saveQuestions_(list) {
   if (!list.length) return { ok: false, error: 'Nessuna domanda' };
-  var sh = SpreadsheetApp.getActive().getSheetByName('Domande');
+  var sh = ss_().getSheetByName('Domande');
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 8).clearContent();
   var rows = list.map(function (q) {
     var o = (q.options || []).concat(['', '', '', '']).slice(0, 4);
@@ -129,7 +137,7 @@ function saveResults_(b) {
     return [new Date(), String(b.eventTitle || '')].concat(r.slice(0, 7));
   });
   if (!rows.length) return { ok: false, error: 'Nessun risultato' };
-  var sh = SpreadsheetApp.getActive().getSheetByName('Risultati');
+  var sh = ss_().getSheetByName('Risultati');
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, 9).setValues(rows);
   return { ok: true, saved: rows.length };
 }
