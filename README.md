@@ -28,8 +28,8 @@ Come funziona la sicurezza
 ## 2. Google Sheet (facoltativo)
 
 1. Apri il foglio, **Estensioni > Apps Script**, incolla `apps-script/Code.gs` e salva.
-2. Esegui la funzione `setup` e autorizza. Crea le schede Config, Domande (con le 10 domande originali più 3 proposte dal gruppo da verificare) e Risultati.
-3. Nella scheda **Config** metti in `adminPin` lo **stesso PIN** usato su Firebase.
+2. In cima allo script, nella riga `var PIN = 'CAMBIAMI';`, sostituisci CAMBIAMI con lo **stesso PIN** usato su Firebase. Solo lì, e solo nell'editor Apps Script (non su GitHub).
+3. Esegui la funzione `setup` e autorizza. Crea le schede Domande (con le 10 domande originali più 3 proposte dal gruppo da verificare) e Risultati.
 4. **Distribuisci > Nuova distribuzione > App web**, esegui come "Me", accesso "Chiunque". Copia l'URL che finisce con `/exec` in `index.html`, costante `SHEETS_API_URL`.
 
 In regia compaiono i pulsanti "Carica dal foglio", "Salva nel foglio" (domande) e "Salva su Google Sheet" (classifica e mete 2027).

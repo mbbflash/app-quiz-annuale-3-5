@@ -9,6 +9,12 @@
  * Installazione: vedi README.md (Estensioni > Apps Script, esegui setup, distribuisci come App web).
  */
 
+// ======================================================================
+// PIN ORGANIZZATORI: scrivilo qui sotto al posto di CAMBIAMI (tra apici).
+// Deve essere uguale ad adminPin su Firebase. Non salvarlo su GitHub.
+var PIN = 'CAMBIAMI';
+// ======================================================================
+
 var LETTERS = ['A', 'B', 'C', 'D'];
 
 // ID del Google Sheet usato come archivio (dall'URL del foglio, tra /d/ e /edit).
@@ -37,10 +43,6 @@ var SEED_QUESTIONS = [
 
 function setup() {
   var ss = ss_();
-  var cfg = ensureSheet_(ss, 'Config', ['chiave', 'valore']);
-  if (cfg.getLastRow() < 2) {
-    cfg.getRange(2, 1, 1, 2).setValues([['adminPin', 'CAMBIAMI']]);
-  }
   var q = ensureSheet_(ss, 'Domande', ['categoria', 'domanda', 'A', 'B', 'C', 'D', 'corretta (A-D)', 'nota "Lo sapevi?"']);
   if (q.getLastRow() < 2) q.getRange(2, 1, SEED_QUESTIONS.length, 8).setValues(SEED_QUESTIONS);
   ensureSheet_(ss, 'Risultati', ['data', 'evento', 'posizione', 'socio', 'punteggio', 'corrette', 'risposte date', 'riconoscimento', 'meta 2027']);
@@ -57,9 +59,8 @@ function ensureSheet_(ss, name, headers) {
   return sh;
 }
 
-function doGet(e) {
-  if (e && e.parameter && e.parameter.debug) return json_(debugConfig_());
-  return json_({ ok: true, service: 'quiz-annuale-3-5', version: 4, sheet: ss_().getName(), pinConfigured: readAdminPin_() !== '' && readAdminPin_() !== 'CAMBIAMI' });
+function doGet() {
+  return json_({ ok: true, service: 'quiz-annuale-3-5', version: 5, sheet: ss_().getName(), pinConfigured: pinConfigured_() });
 }
 
 function doPost(e) {
@@ -86,36 +87,15 @@ function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
+function pinConfigured_() {
+  var placeholder = ['CAMBI', 'AMI'].join(''); // scritto a pezzi apposta: non sostituirlo
+  return String(PIN).trim() !== '' && String(PIN).trim() !== placeholder;
+}
+
 function checkPin_(pin) {
-  var real = readAdminPin_();
-  if (real === '' || real === 'CAMBIAMI') return { ok: false, error: 'PIN non impostato nella scheda Config del foglio' };
-  if (String(pin || '').trim() !== real) return { ok: false, error: 'PIN errato' };
+  if (!pinConfigured_()) return { ok: false, error: 'PIN non impostato: scrivilo nella variabile PIN in cima allo script' };
+  if (String(pin || '').trim() !== String(PIN).trim()) return { ok: false, error: 'PIN errato' };
   return { ok: true };
-}
-
-// Diagnostica senza mostrare il PIN: dice solo cosa vede lo script nella scheda Config
-function debugConfig_() {
-  var sh = ss_().getSheetByName('Config');
-  if (!sh) return { ok: false, config: 'scheda Config non trovata', sheets: ss_().getSheets().map(function (x) { return x.getName(); }) };
-  var vals = sh.getDataRange().getValues();
-  return {
-    ok: true,
-    range: sh.getDataRange().getA1Notation(),
-    rows: vals.map(function (r) {
-      return { key: JSON.stringify(r[0]), valueType: typeof r[1], valueLength: String(r[1]).length, isCambiami: String(r[1]) === 'CAMBIAMI' };
-    }),
-    readAdminPinLength: readAdminPin_().length
-  };
-}
-
-function readAdminPin_() {
-  var sh = ss_().getSheetByName('Config');
-  if (!sh) return '';
-  var vals = sh.getDataRange().getDisplayValues();
-  for (var i = 1; i < vals.length; i++) {
-    if (String(vals[i][0]).trim() === 'adminPin') return String(vals[i][1]).trim();
-  }
-  return '';
 }
 
 function readQuestions_() {
