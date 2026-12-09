@@ -57,8 +57,9 @@ function ensureSheet_(ss, name, headers) {
   return sh;
 }
 
-function doGet() {
-  return json_({ ok: true, service: 'quiz-annuale-3-5', version: 3, sheet: ss_().getName(), pinConfigured: readAdminPin_() !== '' && readAdminPin_() !== 'CAMBIAMI' });
+function doGet(e) {
+  if (e && e.parameter && e.parameter.debug) return json_(debugConfig_());
+  return json_({ ok: true, service: 'quiz-annuale-3-5', version: 4, sheet: ss_().getName(), pinConfigured: readAdminPin_() !== '' && readAdminPin_() !== 'CAMBIAMI' });
 }
 
 function doPost(e) {
@@ -90,6 +91,21 @@ function checkPin_(pin) {
   if (real === '' || real === 'CAMBIAMI') return { ok: false, error: 'PIN non impostato nella scheda Config del foglio' };
   if (String(pin || '').trim() !== real) return { ok: false, error: 'PIN errato' };
   return { ok: true };
+}
+
+// Diagnostica senza mostrare il PIN: dice solo cosa vede lo script nella scheda Config
+function debugConfig_() {
+  var sh = ss_().getSheetByName('Config');
+  if (!sh) return { ok: false, config: 'scheda Config non trovata', sheets: ss_().getSheets().map(function (x) { return x.getName(); }) };
+  var vals = sh.getDataRange().getValues();
+  return {
+    ok: true,
+    range: sh.getDataRange().getA1Notation(),
+    rows: vals.map(function (r) {
+      return { key: JSON.stringify(r[0]), valueType: typeof r[1], valueLength: String(r[1]).length, isCambiami: String(r[1]) === 'CAMBIAMI' };
+    }),
+    readAdminPinLength: readAdminPin_().length
+  };
 }
 
 function readAdminPin_() {
