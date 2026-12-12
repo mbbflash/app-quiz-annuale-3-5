@@ -1122,19 +1122,14 @@
       { id: "afro",   label: "Afro" },
       { id: "bun",    label: "Chignon" },
       { id: "braids", label: "Trecce" },
-      { id: "hijab",  label: "Hijab" },
       { id: "bald",   label: "Rasati" }
     ];
 
     const AVATAR_HAIR_COLORS = ["#1F1B1A", "#4A2E1B", "#7C482B", "#B5472A", "#E5B85C", "#94A3B8", "#E2E8F0"];
 
     const AVATAR_HATS = [
-      { id: "none",     label: "Nessuno" },
-      { id: "cap",      label: "Cappellino" },
-      { id: "beanie",   label: "Zuccotto" },
-      { id: "bucket",   label: "Pescatore" },
-      { id: "headband", label: "Fascia" },
-      { id: "alpine",   label: "Alpino" }
+      { id: "none",    label: "Nessuno" },
+      { id: "bandana", label: "Bandana" }
     ];
 
     const AVATAR_EXPRESSIONS = [
@@ -1157,7 +1152,7 @@
       { id: "backpack",   label: "Zaino" },
       { id: "bandana",    label: "Bandana" },
       { id: "binoculars", label: "Binocolo" },
-      { id: "poles",      label: "Bastoncini" }
+
     ];
 
     const AVATAR_SCENES = [
@@ -1281,20 +1276,17 @@
           ? `<circle cx="50" cy="18" r="11" fill="${s.hairColor}"/><circle cx="50" cy="40" r="22" fill="${s.hairColor}"/>`
           : s.hair === "braids"
           ? `<rect x="25" y="42" width="9" height="34" rx="4.5" fill="${s.hairColor}"/><rect x="66" y="42" width="9" height="34" rx="4.5" fill="${s.hairColor}"/><circle cx="29.5" cy="76" r="3" fill="#F59E0B"/><circle cx="70.5" cy="76" r="3" fill="#F59E0B"/>`
-          : s.hair === "hijab"
-          ? `<path d="M22 46 C22 24 78 24 78 46 L82 94 L18 94 Z" fill="${s.hairColor}"/>`
           : "";
 
+      const HAIR_CAP = `<path d="M25 47 C22 13 78 13 75 47 C70 35 30 35 25 47 Z" fill="${s.hairColor}"/>`;
       const hairFront =
         s.hair === "bald"
           ? `<ellipse cx="44" cy="30" rx="7" ry="3" fill="#FFFFFF" opacity="0.28"/>`
-          : s.hair === "hijab"
-          ? `<path d="M26 44 C28 24 72 24 74 44 C66 34 34 34 26 44 Z" fill="${s.hairColor}"/><path d="M28 60 Q50 75 72 60 L76 86 L24 86 Z" fill="${s.hairColor}" opacity="0.92"/>`
           : s.hair === "side"
-          ? `<path d="M27 42 C27 22 73 22 73 42 C66 30 42 35 27 42 Z" fill="${s.hairColor}"/>`
+          ? `<path d="M25 47 C22 13 78 13 75 47 C72 36 62 33 52 34 C42 35 32 40 25 47 Z" fill="${s.hairColor}"/><path d="M40 24 C52 18 66 22 71 32 C62 27 50 28 40 24 Z" fill="#FFFFFF" opacity="0.14"/>`
           : s.hair === "curly" || s.hair === "afro"
-          ? `<circle cx="38" cy="30" r="7" fill="${s.hairColor}"/><circle cx="50" cy="27" r="8" fill="${s.hairColor}"/><circle cx="62" cy="30" r="7" fill="${s.hairColor}"/>`
-          : `<path d="M28 42 C28 22 72 22 72 42 C64 31 36 31 28 42 Z" fill="${s.hairColor}"/>`;
+          ? `${HAIR_CAP}<circle cx="34" cy="31" r="8" fill="${s.hairColor}"/><circle cx="50" cy="26" r="9" fill="${s.hairColor}"/><circle cx="66" cy="31" r="8" fill="${s.hairColor}"/><circle cx="42" cy="34" r="6" fill="${s.hairColor}"/><circle cx="58" cy="34" r="6" fill="${s.hairColor}"/>`
+          : `${HAIR_CAP}<path d="M38 24 C46 19 58 19 64 24 C56 22 46 22 38 24 Z" fill="#FFFFFF" opacity="0.14"/>`;
 
       const eyebrowsSvg = isMasc
         ? `<path d="M36 42.5 Q41 40.5 45.5 42.5" fill="none" stroke="${s.hairColor}" stroke-width="2.3" stroke-linecap="round"/><path d="M54.5 42.5 Q59 40.5 64 42.5" fill="none" stroke="${s.hairColor}" stroke-width="2.3" stroke-linecap="round"/>`
@@ -1319,16 +1311,8 @@
           : "";
 
       const hatSvg =
-        s.hat === "beanie"
-          ? `<path d="M26 36 C28 16 72 16 74 36 Z" fill="#D97706"/><rect x="24" y="31" width="52" height="8" rx="4" fill="#B45309"/><circle cx="50" cy="17" r="5" fill="#F59E0B"/>`
-          : s.hat === "cap"
-          ? `<path d="M27 36 C29 19 71 19 73 36 Z" fill="#720D2A"/><path d="M25 35 Q54 29 82 37 Q54 40 25 35 Z" fill="#54081E"/>`
-          : s.hat === "bucket"
-          ? `<path d="M31 32 L34 19 Q50 15 66 19 L69 32 Z" fill="#2F6F4E"/><ellipse cx="50" cy="33" rx="30" ry="6.5" fill="#1F5137"/>`
-          : s.hat === "headband"
-          ? `<path d="M27 36 Q50 30 73 36 L73 41 Q50 35 27 41 Z" fill="#D97706"/>`
-          : s.hat === "alpine"
-          ? `<path d="M63 28 C68 18 76 10 86 5 C82 14 74 22 66 30 Z" fill="#1F2937"/><path d="M66 27 C72 19 78 13 84 8" fill="none" stroke="#475569" stroke-width="0.8"/><path d="M31 34 C31 19 69 19 69 34 Z" fill="#4D5B2A"/><path d="M33 31 Q50 27 67 31 L67 34 Q50 30 33 34 Z" fill="#7C2D12"/><ellipse cx="50" cy="34.5" rx="27" ry="4.5" fill="#3F4A22"/>`
+        s.hat === "bandana"
+          ? `<path d="M73 39 L84 44 L80 48 Z M73 40 L82 51 L77 52 Z" fill="#B91C1C"/><path d="M24 43 C21 12 79 12 76 43 Q50 34 24 43 Z" fill="#DC2626"/><path d="M24 43 Q50 34 76 43 L76 40 Q50 31 24 40 Z" fill="#991B1B"/><circle cx="73.5" cy="40" r="3" fill="#B91C1C"/>${[[38,24],[50,20],[62,24],[33,33],[45,29],[57,29],[68,33]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#FFFFFF"/>`).join("")}`
           : "";
 
       const sceneSvg =
@@ -1353,9 +1337,7 @@
           : `<path d="${BODY_PATH}" fill="${s.shirt}"/><path d="M40 72 L50 83 L60 72" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.5"/>`;
 
       const accBehindSvg =
-        s.accessory === "poles"
-          ? `<line x1="15" y1="100" x2="25" y2="26" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/><line x1="85" y1="100" x2="75" y2="26" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/><rect x="22" y="22" width="5.5" height="10" rx="2.5" fill="#1F2937" transform="rotate(8 25 27)"/><rect x="72.5" y="22" width="5.5" height="10" rx="2.5" fill="#1F2937" transform="rotate(-8 75 27)"/>`
-          : s.accessory === "backpack"
+        s.accessory === "backpack"
           ? `<rect x="21" y="64" width="58" height="40" rx="12" fill="#B45309"/><rect x="27" y="60" width="46" height="10" rx="5" fill="#92400E"/>`
           : "";
 
@@ -1399,7 +1381,7 @@
         <ellipse cx="50" cy="68.5" rx="6" ry="2.6" fill="#000000" opacity="0.12"/>
         ${outfitSvg}
         ${accFrontSvg}
-        ${s.hair !== "hijab" ? `<circle cx="${50 - faceRx - 1}" cy="49" r="5" fill="${s.skin}"/><circle cx="${50 + faceRx + 1}" cy="49" r="5" fill="${s.skin}"/>` : ""}
+        <circle cx="${50 - faceRx - 1}" cy="49" r="5" fill="${s.skin}"/><circle cx="${50 + faceRx + 1}" cy="49" r="5" fill="${s.skin}"/>
         <ellipse cx="50" cy="48" rx="${faceRx}" ry="${faceRy}" fill="${s.skin}"/>
         ${hairFront}
         ${eyebrowsSvg}
@@ -2345,7 +2327,7 @@
         </div>
 
         <div>
-          <p class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-500 mb-1">Colore Capelli / Hijab</p>
+          <p class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-500 mb-1">Colore Capelli</p>
           ${renderColorRow("hairColorIdx", AVATAR_HAIR_COLORS, s.hairColorIdx)}
         </div>
 
