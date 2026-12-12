@@ -464,7 +464,7 @@
             <p class="text-xs text-slate-600 mt-0.5">Attendi la chiusura della domanda...</p>
           </div>
 
-          <!-- Box Soluzione + Nota Tre Quinti -->
+          <!-- Box Soluzione + Lo sapevi? -->
           <div id="p-feedback-box" class="hidden mt-4 space-y-3 animate-pop">
             <div id="p-fb-banner" class="p-4 rounded-2xl border flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
@@ -479,7 +479,7 @@
 
             <div id="p-fb-note-wrap" class="hidden p-4 rounded-2xl bg-tq-sage/85 border border-tq-pine/25 text-xs sm:text-sm text-tq-ink leading-relaxed">
               <p class="font-display font-extrabold text-xs uppercase tracking-wider text-tq-forest mb-1">
-                🌿 Lo sapevi? (Nota Tre Quinti)
+                🌿 Lo sapevi?
               </p>
               <p id="p-fb-note"></p>
             </div>
@@ -771,6 +771,7 @@
                   <th class="py-3 px-4 font-bold text-center">Stato</th>
                   <th class="py-3 px-4 font-bold text-center">Esatte</th>
                   <th class="py-3 px-4 font-bold text-right">Punteggio</th>
+                  <th class="py-3 px-2 font-bold w-12"></th>
                 </tr>
               </thead>
               <tbody id="org-leaderboard-tbody" class="divide-y divide-cardborder/70 text-sm"></tbody>
@@ -837,7 +838,7 @@
               </div>
               <div class="p-3.5 rounded-2xl bg-stonebg border border-cardborder">
                 <p class="font-bold text-tq-forest mb-1">3. Gestione a voce senza proiettore</p>
-                <p>Ogni cellulare mostra domande, timer, percentuali del gruppo, "Nota Tre Quinti" e classifica. Tu conduci il ritmo dalla scheda <strong>Regia Live</strong>!</p>
+                <p>Ogni cellulare mostra domande, timer, percentuali del gruppo, "Lo sapevi?" e classifica. Tu conduci il ritmo dalla scheda <strong>Regia Live</strong>!</p>
               </div>
               <div class="p-3.5 rounded-2xl bg-tq-sage/60 border border-tq-pine/20">
                 <p class="font-bold text-tq-forest mb-1">4. Persistenza automatica</p>
@@ -933,7 +934,7 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Nota Tre Quinti (opzionale)</label>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Lo sapevi? (opzionale)</label>
                 <textarea id="q-note-input" rows="2" placeholder="Curiosità mostrata dopo la risposta..." class="w-full px-3.5 py-2 rounded-xl bg-stonebg border border-cardborder text-tq-ink text-xs focus:outline-none focus:border-tq-pine"></textarea>
               </div>
               <div class="flex gap-2 pt-1">
@@ -1358,7 +1359,8 @@
       questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
       players: {},
       answers: {},
-      wishes2027: {}
+      wishes2027: {},
+      kicked: {}
     };
 
     let localPlayer = {
@@ -1592,6 +1594,7 @@
       roomState.players = (raw.players && typeof raw.players === "object") ? raw.players : {};
       roomState.answers = (raw.answers && typeof raw.answers === "object") ? raw.answers : {};
       roomState.wishes2027 = (raw.wishes2027 && typeof raw.wishes2027 === "object") ? raw.wishes2027 : {};
+      roomState.kicked = (raw.kicked && typeof raw.kicked === "object") ? raw.kicked : {};
     }
 
     function persistLocalRoom() {
@@ -1781,6 +1784,31 @@
       }
     }
 
+    // Regia: rimuove un socio con profilo, risposte e meta 2027.
+    // Il segno in "kicked" dice al suo telefono di tornare alla schermata iniziale
+    // invece di ricreare il profilo da solo.
+    function kickPlayerAtomic(playerId) {
+      const updates = {};
+      updates[`players/${playerId}`] = null;
+      updates[`wishes2027/${playerId}`] = null;
+      updates[`kicked/${playerId}`] = Date.now();
+      Object.keys(roomState.answers || {}).forEach((q) => {
+        if (roomState.answers[q] && roomState.answers[q][playerId]) {
+          updates[`answers/${q}/${playerId}`] = null;
+          delete roomState.answers[q][playerId];
+        }
+      });
+      delete roomState.players[playerId];
+      if (roomState.wishes2027) delete roomState.wishes2027[playerId];
+      if (!roomState.kicked) roomState.kicked = {};
+      roomState.kicked[playerId] = updates[`kicked/${playerId}`];
+      if (isFirebaseActive && firebaseDb) {
+        firebaseDb.ref(FIREBASE_ROOM_PATH).update(updates);
+      } else {
+        persistLocalRoom();
+      }
+    }
+
     function writeAnswerAtomic(qIndex, playerId, answerObj) {
       if (!roomState.answers[qIndex]) roomState.answers[qIndex] = {};
       roomState.answers[qIndex][playerId] = answerObj;
@@ -1808,6 +1836,7 @@
       roomState.players = {};
       roomState.answers = {};
       roomState.wishes2027 = {};
+      roomState.kicked = {};
 
       if (isFirebaseActive && firebaseDb) {
         firebaseDb.ref(FIREBASE_ROOM_PATH).set(roomState);
@@ -2109,6 +2138,16 @@
 
       if (localPlayer.sessionId && currentRoomSession && localPlayer.sessionId !== currentRoomSession) {
         clearLocalPlayer();
+        return;
+      }
+
+      if (!roomState.players[localPlayer.id] && roomState.kicked && roomState.kicked[localPlayer.id]) {
+        clearLocalPlayer();
+        const nameInput = document.getElementById("player-name-input");
+        if (nameInput) nameInput.value = "";
+        if (currentView !== "organizer") {
+          showToast("La regia ti ha rimosso dalla partita. Puoi rientrare con un nuovo nome.", "info");
+        }
         return;
       }
 
@@ -3048,8 +3087,9 @@
                <p class="text-xs font-display font-bold uppercase tracking-wider text-slate-500">Soci in Lobby (${totalP})</p>
                <div class="flex flex-wrap gap-2">
                  ${sorted.map((p) => `
-                   <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stonebg border border-cardborder text-xs font-bold text-tq-ink">
+                   <span class="inline-flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-full bg-stonebg border border-cardborder text-xs font-bold text-tq-ink">
                      ${renderAvatarHTML(p.avatar, "w-5 h-5")}<span>${escapeHtml(p.name)}</span>
+                     <button type="button" onclick="confirmKickPlayer('${p.id}')" title="Rimuovi ${escapeHtml(p.name)}" aria-label="Rimuovi ${escapeHtml(p.name)}" class="w-6 h-6 inline-flex items-center justify-center rounded-full text-slate-400 hover:bg-red-100 hover:text-tq-err transition">✕</button>
                    </span>
                  `).join("")}
                </div>
@@ -3070,9 +3110,6 @@
           controls.innerHTML = `
             <button onclick="regiaRevealAnswer()" class="px-5 py-3 rounded-xl bg-tq-forest hover:bg-tq-pine text-white font-display font-extrabold uppercase text-xs sm:text-sm shadow-md transition">
               3. Chiudi e Mostra Soluzione ✅
-            </button>
-            <button onclick="regiaOpenLobby()" class="px-3.5 py-3 rounded-xl bg-stonebg hover:bg-cardborder text-slate-700 font-bold text-xs transition">
-              1. Apri Lobby
             </button>
           `;
         } else {
@@ -3134,7 +3171,7 @@
 
             ${q.note ? `
               <div class="p-3.5 rounded-2xl bg-tq-sage/65 border border-tq-pine/20 text-xs text-slate-700">
-                <strong class="text-tq-forest">🌿 Lo sapevi? (Nota Tre Quinti):</strong> ${escapeHtml(q.note)}
+                <strong class="text-tq-forest">🌿 Lo sapevi?</strong> ${escapeHtml(q.note)}
               </div>` : ""}
           </div>
         `;
@@ -3161,9 +3198,6 @@
           </button>
           <button onclick="fireConfetti(160)" class="px-4 py-2.5 rounded-xl bg-tq-amber hover:bg-tq-amberHover text-white font-display font-bold text-xs sm:text-sm transition">
             🎉 Coriandoli
-          </button>
-          <button onclick="regiaOpenLobby()" class="px-4 py-2.5 rounded-xl bg-stonebg hover:bg-cardborder text-tq-ink font-bold text-xs sm:text-sm transition">
-            ↺ Torna in Lobby
           </button>
         `;
         const top3 = sorted.slice(0, 3);
@@ -3192,7 +3226,7 @@
       if (!tbody) return;
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Nessun partecipante connesso.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Nessun partecipante connesso.</td></tr>`;
         return;
       }
 
@@ -3228,6 +3262,9 @@
             <td class="py-3 px-4 text-center">${statusHtml}</td>
             <td class="py-3 px-4 text-center font-bold text-emerald-700">${p.correctCount}/${roomState.questions.length}</td>
             <td class="py-3 px-4 text-right font-display font-black text-tq-forest">${p.score} pt</td>
+            <td class="py-3 px-2 text-right">
+              <button type="button" onclick="confirmKickPlayer('${p.id}')" title="Rimuovi ${escapeHtml(p.name)}" aria-label="Rimuovi ${escapeHtml(p.name)}" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-tq-err transition">🗑️</button>
+            </td>
           </tr>
         `;
       }).join("");
@@ -3258,6 +3295,20 @@
       downloadTextFile(csv, "classifica_tre_quinti_quiz_2026.csv", "text/csv;charset=utf-8;");
       showToast("Risultati esportati in CSV!", "success");
     }
+
+    function confirmKickPlayer(playerId) {
+      const p = roomState.players[playerId];
+      if (!p) return;
+      openConfirmModal(
+        "Rimuovi socio",
+        `Vuoi rimuovere "${p.name}"? Verranno cancellati il profilo, tutte le sue risposte e la sua meta 2027. Il suo telefono tornerà alla schermata iniziale.`,
+        () => {
+          kickPlayerAtomic(playerId);
+          showToast(`${p.name} rimosso dalla partita.`, "success");
+        }
+      );
+    }
+    window.confirmKickPlayer = confirmKickPlayer;
 
     function confirmResetMatch() {
       openConfirmModal(
