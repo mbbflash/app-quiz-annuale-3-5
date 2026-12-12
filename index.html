@@ -464,7 +464,7 @@
             <p class="text-xs text-slate-600 mt-0.5">Attendi la chiusura della domanda...</p>
           </div>
 
-          <!-- Box Soluzione + Nota Tre Quinti -->
+          <!-- Box Soluzione + Lo sapevi? -->
           <div id="p-feedback-box" class="hidden mt-4 space-y-3 animate-pop">
             <div id="p-fb-banner" class="p-4 rounded-2xl border flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
@@ -479,7 +479,7 @@
 
             <div id="p-fb-note-wrap" class="hidden p-4 rounded-2xl bg-tq-sage/85 border border-tq-pine/25 text-xs sm:text-sm text-tq-ink leading-relaxed">
               <p class="font-display font-extrabold text-xs uppercase tracking-wider text-tq-forest mb-1">
-                🌿 Lo sapevi? (Nota Tre Quinti)
+                🌿 Lo sapevi?
               </p>
               <p id="p-fb-note"></p>
             </div>
@@ -771,6 +771,7 @@
                   <th class="py-3 px-4 font-bold text-center">Stato</th>
                   <th class="py-3 px-4 font-bold text-center">Esatte</th>
                   <th class="py-3 px-4 font-bold text-right">Punteggio</th>
+                  <th class="py-3 px-2 font-bold w-12"></th>
                 </tr>
               </thead>
               <tbody id="org-leaderboard-tbody" class="divide-y divide-cardborder/70 text-sm"></tbody>
@@ -837,7 +838,7 @@
               </div>
               <div class="p-3.5 rounded-2xl bg-stonebg border border-cardborder">
                 <p class="font-bold text-tq-forest mb-1">3. Gestione a voce senza proiettore</p>
-                <p>Ogni cellulare mostra domande, timer, percentuali del gruppo, "Nota Tre Quinti" e classifica. Tu conduci il ritmo dalla scheda <strong>Regia Live</strong>!</p>
+                <p>Ogni cellulare mostra domande, timer, percentuali del gruppo, "Lo sapevi?" e classifica. Tu conduci il ritmo dalla scheda <strong>Regia Live</strong>!</p>
               </div>
               <div class="p-3.5 rounded-2xl bg-tq-sage/60 border border-tq-pine/20">
                 <p class="font-bold text-tq-forest mb-1">4. Persistenza automatica</p>
@@ -933,7 +934,7 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Nota Tre Quinti (opzionale)</label>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Lo sapevi? (opzionale)</label>
                 <textarea id="q-note-input" rows="2" placeholder="Curiosità mostrata dopo la risposta..." class="w-full px-3.5 py-2 rounded-xl bg-stonebg border border-cardborder text-tq-ink text-xs focus:outline-none focus:border-tq-pine"></textarea>
               </div>
               <div class="flex gap-2 pt-1">
@@ -1121,18 +1122,45 @@
       { id: "afro",   label: "Afro" },
       { id: "bun",    label: "Chignon" },
       { id: "braids", label: "Trecce" },
-      { id: "hijab",  label: "Hijab" },
       { id: "bald",   label: "Rasati" }
     ];
 
     const AVATAR_HAIR_COLORS = ["#1F1B1A", "#4A2E1B", "#7C482B", "#B5472A", "#E5B85C", "#94A3B8", "#E2E8F0"];
 
     const AVATAR_HATS = [
-      { id: "none",     label: "Nessuno" },
-      { id: "cap",      label: "Cappellino" },
-      { id: "beanie",   label: "Zuccotto" },
-      { id: "bucket",   label: "Pescatore" },
-      { id: "headband", label: "Fascia" }
+      { id: "none",    label: "Nessuno" },
+      { id: "bandana", label: "Bandana" }
+    ];
+
+    const AVATAR_EXPRESSIONS = [
+      { id: "smile", label: "Sorriso" },
+      { id: "laugh", label: "Risata" },
+      { id: "wink",  label: "Occhiolino" },
+      { id: "wow",   label: "Stupito" },
+      { id: "calm",  label: "Sereno" }
+    ];
+
+    const AVATAR_OUTFITS = [
+      { id: "tshirt",  label: "Maglietta" },
+      { id: "fleece",  label: "Pile" },
+      { id: "jacket",  label: "Giacca a vento" },
+      { id: "flannel", label: "Camicia a quadri" }
+    ];
+
+    const AVATAR_ACCESSORIES = [
+      { id: "none",       label: "Nessuno" },
+      { id: "backpack",   label: "Zaino" },
+      { id: "bandana",    label: "Bandana" },
+      { id: "binoculars", label: "Binocolo" },
+
+    ];
+
+    const AVATAR_SCENES = [
+      { id: "solid",  label: "Tinta unita" },
+      { id: "peaks",  label: "Vette" },
+      { id: "forest", label: "Bosco" },
+      { id: "sunset", label: "Tramonto" },
+      { id: "lake",   label: "Lago" }
     ];
 
     const AVATAR_GLASSES = [
@@ -1142,9 +1170,8 @@
     ];
 
     const AVATAR_BEARDS = [
-      { id: "none",  label: "Nessuna" },
-      { id: "short", label: "Corta" },
-      { id: "full",  label: "Folta" }
+      { id: "none", label: "Nessuna" },
+      { id: "full", label: "Barba" }
     ];
 
     const AVATAR_SHIRTS = ["#720D2A", "#2F6F4E", "#D97706", "#0369A1", "#7C3AED", "#334155"];
@@ -1159,7 +1186,11 @@
       glasses: "none",
       beard: "none",
       shirtIdx: 0,
-      bgIdx: 0
+      bgIdx: 0,
+      expression: "smile",
+      outfit: "tshirt",
+      accessory: "none",
+      scene: "peaks"
     };
 
     function encodeCustomAvatar(st) {
@@ -1173,7 +1204,11 @@
         st.glasses || "none",
         st.hat || "none",
         Number(st.shirtIdx) || 0,
-        Number(st.bgIdx) || 0
+        Number(st.bgIdx) || 0,
+        st.expression || "smile",
+        st.outfit || "tshirt",
+        st.accessory || "none",
+        st.scene || "solid"
       ].join(":");
     }
 
@@ -1185,12 +1220,17 @@
       const skinIdx = Math.min(AVATAR_SKINS.length - 1, Math.max(0, parseInt(parts[2], 10) || 0));
       const hair = AVATAR_HAIR_STYLES.some((h) => h.id === parts[3]) ? parts[3] : "short";
       const hairColorIdx = Math.min(AVATAR_HAIR_COLORS.length - 1, Math.max(0, parseInt(parts[4], 10) || 0));
-      const beard = ["none", "short", "full"].includes(parts[5]) ? parts[5] : "none";
+      const beard = parts[5] === "full" || parts[5] === "short" ? "full" : "none";
       const glasses = ["none", "round", "sun"].includes(parts[6]) ? parts[6] : "none";
-      const hat = ["none", "cap", "beanie", "bucket", "headband"].includes(parts[7]) ? parts[7] : "none";
+      const hat = AVATAR_HATS.some((h) => h.id === parts[7]) ? parts[7] : "none";
       const shirtIdx = Math.min(AVATAR_SHIRTS.length - 1, Math.max(0, parseInt(parts[8], 10) || 0));
       const bgIdx = Math.min(AVATAR_BGS.length - 1, Math.max(0, parseInt(parts[9], 10) || 0));
-      return { gender, skinIdx, hair, hairColorIdx, beard, glasses, hat, shirtIdx, bgIdx };
+      const pickId = (list, val, fallback) => (list.some((it) => it.id === val) ? val : fallback);
+      const expression = pickId(AVATAR_EXPRESSIONS, parts[10], "smile");
+      const outfit = pickId(AVATAR_OUTFITS, parts[11], "tshirt");
+      const accessory = pickId(AVATAR_ACCESSORIES, parts[12], "none");
+      const scene = pickId(AVATAR_SCENES, parts[13], "solid");
+      return { gender, skinIdx, hair, hairColorIdx, beard, glasses, hat, shirtIdx, bgIdx, expression, outfit, accessory, scene };
     }
 
     const DEFAULT_AVATAR_ID = encodeCustomAvatar(customAvatarState);
@@ -1208,7 +1248,11 @@
         beard: decoded.beard,
         glasses: decoded.glasses,
         hat: decoded.hat,
-        shirt: AVATAR_SHIRTS[decoded.shirtIdx] || AVATAR_SHIRTS[0]
+        shirt: AVATAR_SHIRTS[decoded.shirtIdx] || AVATAR_SHIRTS[0],
+        expression: decoded.expression,
+        outfit: decoded.outfit,
+        accessory: decoded.accessory,
+        scene: decoded.scene
       };
     }
 
@@ -1229,22 +1273,36 @@
           ? `<circle cx="32" cy="34" r="11" fill="${s.hairColor}"/><circle cx="50" cy="25" r="12" fill="${s.hairColor}"/><circle cx="68" cy="34" r="11" fill="${s.hairColor}"/><circle cx="27" cy="47" r="9" fill="${s.hairColor}"/><circle cx="73" cy="47" r="9" fill="${s.hairColor}"/>`
           : s.hair === "bun"
           ? `<circle cx="50" cy="18" r="11" fill="${s.hairColor}"/><circle cx="50" cy="40" r="22" fill="${s.hairColor}"/>`
-          : s.hair === "braids"
-          ? `<rect x="25" y="42" width="9" height="34" rx="4.5" fill="${s.hairColor}"/><rect x="66" y="42" width="9" height="34" rx="4.5" fill="${s.hairColor}"/><circle cx="29.5" cy="76" r="3" fill="#F59E0B"/><circle cx="70.5" cy="76" r="3" fill="#F59E0B"/>`
-          : s.hair === "hijab"
-          ? `<path d="M22 46 C22 24 78 24 78 46 L82 94 L18 94 Z" fill="${s.hairColor}"/>`
           : "";
 
+      const SHADE = `fill="none" stroke="#000000" stroke-opacity="0.18" stroke-width="1.1" stroke-linecap="round"`;
+      const braid = (x, dir) => {
+        let out = "";
+        [52, 58.5, 65, 71.5, 78].forEach((y, i) => {
+          const w = 5.4 - i * 0.35;
+          const ox = x + dir * i * 0.8;
+          out += `<ellipse cx="${ox}" cy="${y}" rx="${w}" ry="4.4" fill="${s.hairColor}"/><path d="M${ox - w + 1} ${y - 1} Q${ox} ${y + 3} ${ox + w - 1} ${y - 1}" ${SHADE}/>`;
+        });
+        const ex = x + dir * 4;
+        return out + `<rect x="${ex - 3.2}" y="81.5" width="6.4" height="3" rx="1.5" fill="#F59E0B"/><path d="M${ex - 3} 84 Q${ex} 92 ${ex + 3} 84 Z" fill="${s.hairColor}"/>`;
+      };
+      const hairOverBody = s.hair === "braids" ? braid(28, 0) + braid(72, 0) : "";
+
+      const HAIR_CAP = `<path d="M25 47 C22 13 78 13 75 47 C70 35 30 35 25 47 Z" fill="${s.hairColor}"/>`;
+      const SHINE = `<path d="M38 24 C46 19 58 19 64 24 C56 22 46 22 38 24 Z" fill="#FFFFFF" opacity="0.16"/>`;
+      const SIDEBURNS = `<path d="M24.5 47 L25 37 L31 39 L30.5 53 Q28 54 26.5 52 Z M75.5 47 L75 37 L69 39 L69.5 53 Q72 54 73.5 52 Z" fill="${s.hairColor}"/>`;
       const hairFront =
         s.hair === "bald"
           ? `<ellipse cx="44" cy="30" rx="7" ry="3" fill="#FFFFFF" opacity="0.28"/>`
-          : s.hair === "hijab"
-          ? `<path d="M26 44 C28 24 72 24 74 44 C66 34 34 34 26 44 Z" fill="${s.hairColor}"/><path d="M28 60 Q50 75 72 60 L76 86 L24 86 Z" fill="${s.hairColor}" opacity="0.92"/>`
+          : s.hair === "short"
+          ? `<g${isFem ? ' transform="translate(50 0) scale(0.93 1) translate(-50 0)"' : ""}><path d="M29.4 48 L27.5 40 L27 32 Q22 24 30 23 Q30 13 39 16 Q44 7 51 13 Q60 6 63 14 Q73 10 71 19 Q77 22.5 73 29 L72.8 38 L70.6 48 L70 41 Q69 35 64 34.5 Q62 40 57 41 Q58 36 54 34 Q50 39 45 39.5 Q47 35 43 33.5 Q39 37 35 38 Q36 35 34 34.5 Q31 38 29.4 48 Z" fill="${s.hairColor}"/><path d="M36 24 Q40 19 46 18 M50 21 Q55 15 61 15 M60 26 Q65 21 70 21" ${SHADE}/><path d="M41 15.5 Q45 11 49 12.5 Q45 13 41 15.5 Z M56 11.5 Q60 9 63 10.5 Q59 10.8 56 11.5 Z" fill="#FFFFFF" opacity="0.2"/></g>`
           : s.hair === "side"
-          ? `<path d="M27 42 C27 22 73 22 73 42 C66 30 42 35 27 42 Z" fill="${s.hairColor}"/>`
+          ? `<path d="M25 48 C21 26 28 10 48 7 C60 5 72 8 77 17 C80 24 77 31 76 36 L75 48 L70.6 48 C70.4 41 69.6 37 67.5 34.5 C64 31 59 29.5 54 30.5 C46 31.5 38 34 33 37.5 C30.5 40 29.6 44 29.4 48 Z" fill="${s.hairColor}"/><path d="M48 7 C40 10 34 18 33 27 C37 20 43 14 50 11 Z" fill="#000000" opacity="0.12"/><path d="M52 11 C61 9 70 11 74 17 C67 14 60 13 52 11 Z" fill="#FFFFFF" opacity="0.2"/>`
+          : s.hair === "braids"
+          ? `${HAIR_CAP}<path d="M50 23 Q49 29 50 36" fill="none" stroke="#000000" stroke-opacity="0.22" stroke-width="1.3" stroke-linecap="round"/><path d="M50 36 C42 34 33 38 27 46 C30 38 40 33 50 34 Z M50 36 C58 34 67 38 73 46 C70 38 60 33 50 34 Z" fill="${s.hairColor}"/>${SHINE}`
           : s.hair === "curly" || s.hair === "afro"
-          ? `<circle cx="38" cy="30" r="7" fill="${s.hairColor}"/><circle cx="50" cy="27" r="8" fill="${s.hairColor}"/><circle cx="62" cy="30" r="7" fill="${s.hairColor}"/>`
-          : `<path d="M28 42 C28 22 72 22 72 42 C64 31 36 31 28 42 Z" fill="${s.hairColor}"/>`;
+          ? `${HAIR_CAP}<circle cx="34" cy="31" r="8" fill="${s.hairColor}"/><circle cx="50" cy="26" r="9" fill="${s.hairColor}"/><circle cx="66" cy="31" r="8" fill="${s.hairColor}"/><circle cx="42" cy="34" r="6" fill="${s.hairColor}"/><circle cx="58" cy="34" r="6" fill="${s.hairColor}"/>`
+          : `${HAIR_CAP}${SHINE}`;
 
       const eyebrowsSvg = isMasc
         ? `<path d="M36 42.5 Q41 40.5 45.5 42.5" fill="none" stroke="${s.hairColor}" stroke-width="2.3" stroke-linecap="round"/><path d="M54.5 42.5 Q59 40.5 64 42.5" fill="none" stroke="${s.hairColor}" stroke-width="2.3" stroke-linecap="round"/>`
@@ -1254,12 +1312,11 @@
         ? `<path d="M38.5 47 L36 45.5" stroke="#231117" stroke-width="1.5" stroke-linecap="round"/><path d="M61.5 47 L64 45.5" stroke="#231117" stroke-width="1.5" stroke-linecap="round"/>`
         : "";
 
-      const beardSvg =
-        s.beard === "full"
-          ? `<path d="M31 53 C31 70 69 70 69 53 C69 62 60 66 50 66 C40 66 31 62 31 53 Z" fill="${s.hairColor}" opacity="0.92"/><path d="M33 56 Q50 75 67 56 Q62 72 50 73 Q38 72 33 56 Z" fill="${s.hairColor}"/>`
-          : s.beard === "short"
-          ? `<path d="M34 56 Q50 70 66 56 Q61 67 50 68 Q39 67 34 56 Z" fill="${s.hairColor}" opacity="0.82"/>`
-          : "";
+      const hasBeard = s.beard !== "none";
+      const beardSvg = hasBeard
+        ? `<path d="M28.6 44 L31.2 44 C32.5 50 36 54.5 41 56.2 C45 54.2 55 54.2 59 56.2 C64 54.5 67.5 50 68.8 44 L71.4 44 C71.8 59 65 72 50 73 C35 72 28.2 59 28.6 44 Z" fill="${s.hairColor}"/><path d="M42 56 C46 54.6 54 54.6 58 56" fill="none" stroke="#000000" stroke-opacity="0.12" stroke-width="1"/>`
+        : "";
+      const moustacheSvg = "";
 
       const glassesSvg =
         s.glasses === "round"
@@ -1269,33 +1326,94 @@
           : "";
 
       const hatSvg =
-        s.hat === "beanie"
-          ? `<path d="M26 36 C28 16 72 16 74 36 Z" fill="#D97706"/><rect x="24" y="31" width="52" height="8" rx="4" fill="#B45309"/><circle cx="50" cy="17" r="5" fill="#F59E0B"/>`
-          : s.hat === "cap"
-          ? `<path d="M27 36 C29 19 71 19 73 36 Z" fill="#720D2A"/><path d="M25 35 Q54 29 82 37 Q54 40 25 35 Z" fill="#54081E"/>`
-          : s.hat === "bucket"
-          ? `<path d="M31 32 L34 19 Q50 15 66 19 L69 32 Z" fill="#2F6F4E"/><ellipse cx="50" cy="33" rx="30" ry="6.5" fill="#1F5137"/>`
-          : s.hat === "headband"
-          ? `<path d="M27 36 Q50 30 73 36 L73 41 Q50 35 27 41 Z" fill="#D97706"/>`
+        s.hat === "bandana"
+          ? `<path d="M73 39 L84 44 L80 48 Z M73 40 L82 51 L77 52 Z" fill="#B91C1C"/><path d="M24 43 C21 12 79 12 76 43 Q50 34 24 43 Z" fill="#DC2626"/><path d="M24 43 Q50 34 76 43 L76 40 Q50 31 24 40 Z" fill="#991B1B"/><circle cx="73.5" cy="40" r="3" fill="#B91C1C"/>${[[38,24],[50,20],[62,24],[33,33],[45,29],[57,29],[68,33]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#FFFFFF"/>`).join("")}`
           : "";
 
+      const sceneSvg =
+        s.scene === "peaks"
+          ? `<rect width="100" height="100" fill="#DBEAFE"/><circle cx="80" cy="22" r="7" fill="#FDE68A"/><path d="M0 74 L20 40 L34 60 L56 30 L76 58 L88 46 L100 60 L100 100 L0 100 Z" fill="#94A3B8"/><path d="M20 40 L14 50 L19 48 L23 51 L26 49 Z M56 30 L49 41 L54 39 L58 43 L62 39 Z M88 46 L84 52 L88 51 L92 53 Z" fill="#FFFFFF"/><path d="M0 84 Q30 74 60 82 T100 80 L100 100 L0 100 Z" fill="#6EA97F"/>`
+          : s.scene === "forest"
+          ? `<rect width="100" height="100" fill="#E7F5E9"/><path d="M0 70 Q50 58 100 70 L100 100 L0 100 Z" fill="#A7D7B0"/>${[[8,60,9],[22,52,11],[80,54,11],[93,62,9],[66,64,7],[36,66,7]].map(([x,y,w]) => `<path d="M${x} ${y - w * 2.4} L${x + w} ${y} L${x - w} ${y} Z" fill="#2F6F4E"/><path d="M${x} ${y - w * 2.4} L${x + w * 0.7} ${y - w * 0.9} L${x - w * 0.7} ${y - w * 0.9} Z" fill="#3E8A62"/><rect x="${x - 1.2}" y="${y}" width="2.4" height="5" fill="#7C482B"/>`).join("")}`
+          : s.scene === "sunset"
+          ? `<rect width="100" height="100" fill="#FED7AA"/><rect y="0" width="100" height="30" fill="#FDBA74" opacity="0.7"/><circle cx="50" cy="66" r="30" fill="#FB923C" opacity="0.75"/><path d="M0 70 L18 52 L32 64 L50 46 L68 62 L84 50 L100 64 L100 100 L0 100 Z" fill="#9A3412" opacity="0.45"/><path d="M0 82 Q50 72 100 82 L100 100 L0 100 Z" fill="#7C2D12" opacity="0.55"/>`
+          : s.scene === "lake"
+          ? `<rect width="100" height="100" fill="#E0F2FE"/><path d="M0 62 L16 42 L30 56 L46 36 L64 56 L80 40 L100 58 L100 70 L0 70 Z" fill="#64748B"/><path d="M46 36 L41 43 L46 41 L50 44 Z M80 40 L76 45 L80 44 L84 46 Z" fill="#FFFFFF"/><rect y="68" width="100" height="32" fill="#7DD3FC"/><path d="M8 78 H22 M70 76 H90 M12 90 H30 M66 92 H84" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>`
+          : `<circle cx="50" cy="50" r="50" fill="${s.bg}"/>`;
+
+      const BODY_PATH = "M20 100 C22 77 35 72 50 72 C65 72 78 77 80 100 Z";
+      const outfitSvg =
+        s.outfit === "fleece"
+          ? `<path d="${BODY_PATH}" fill="${s.shirt}"/><path d="${BODY_PATH}" fill="#FFFFFF" opacity="0.08"/><path d="M38 70 L50 79 L62 70 L63 76 L50 84 L37 76 Z" fill="${s.shirt}" stroke="#000000" stroke-opacity="0.18" stroke-width="1"/><line x1="50" y1="80" x2="50" y2="100" stroke="#E5E7EB" stroke-width="1.6"/><rect x="48.6" y="82" width="2.8" height="4" rx="1" fill="#CBD5E1"/>`
+          : s.outfit === "jacket"
+          ? `<path d="${BODY_PATH}" fill="${s.shirt}"/><path d="M33 78 Q50 64 67 78 L63 81 Q50 70 37 81 Z" fill="#000000" opacity="0.2"/><path d="M21 92 Q50 86 79 92 L80 97 Q50 91 20 97 Z" fill="#FFFFFF" opacity="0.35"/><line x1="50" y1="76" x2="50" y2="100" stroke="#000000" stroke-opacity="0.3" stroke-width="1.4"/><path d="M30 86 L40 86 M60 86 L70 86" stroke="#000000" stroke-opacity="0.25" stroke-width="1.4" stroke-linecap="round"/>`
+          : s.outfit === "flannel"
+          ? `<path d="${BODY_PATH}" fill="${s.shirt}"/>${[30, 40, 50, 60, 70].map((x) => `<rect x="${x - 1.6}" y="${x === 50 ? 84 : 80}" width="3.2" height="20" fill="#000000" opacity="0.18"/>`).join("")}<rect x="23" y="86" width="54" height="3" fill="#000000" opacity="0.18"/><rect x="21" y="95" width="58" height="3" fill="#000000" opacity="0.18"/><path d="M40 72 L50 82 L60 72 L57 71 L50 78 L43 71 Z" fill="#F8FAFC" opacity="0.85"/><circle cx="50" cy="88" r="1.1" fill="#F8FAFC"/><circle cx="50" cy="94" r="1.1" fill="#F8FAFC"/>`
+          : `<path d="${BODY_PATH}" fill="${s.shirt}"/><path d="M40 72 L50 83 L60 72" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.5"/>`;
+
+      const accBehindSvg =
+        s.accessory === "backpack"
+          ? `<rect x="21" y="64" width="58" height="40" rx="12" fill="#B45309"/><rect x="27" y="60" width="46" height="10" rx="5" fill="#92400E"/>`
+          : "";
+
+      const accFrontSvg =
+        s.accessory === "backpack"
+          ? `<path d="M37 74 Q33 86 34 100" fill="none" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/><path d="M63 74 Q67 86 66 100" fill="none" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/><rect x="31.5" y="88" width="5" height="3.2" rx="1" fill="#FCD34D"/><rect x="63.5" y="88" width="5" height="3.2" rx="1" fill="#FCD34D"/>`
+          : s.accessory === "bandana"
+          ? `<path d="M39 70 Q50 77 61 70 L59 76 Q55 85 50 88 Q45 85 41 76 Z" fill="#DC2626"/><circle cx="46" cy="77" r="0.9" fill="#FFFFFF"/><circle cx="53" cy="78" r="0.9" fill="#FFFFFF"/><circle cx="50" cy="83" r="0.9" fill="#FFFFFF"/><circle cx="56" cy="74" r="0.9" fill="#FFFFFF"/><circle cx="43" cy="73.5" r="0.9" fill="#FFFFFF"/>`
+          : s.accessory === "binoculars"
+          ? `<path d="M43 72 L45 85 M57 72 L55 85" stroke="#1F2937" stroke-width="1.2" fill="none"/><rect x="39.5" y="84" width="9" height="11" rx="3.5" fill="#1F2937"/><rect x="51.5" y="84" width="9" height="11" rx="3.5" fill="#1F2937"/><rect x="47.5" y="86" width="5" height="4" fill="#374151"/><circle cx="44" cy="92" r="2.6" fill="#60A5FA"/><circle cx="56" cy="92" r="2.6" fill="#60A5FA"/><circle cx="43.2" cy="91.2" r="0.8" fill="#FFFFFF"/><circle cx="55.2" cy="91.2" r="0.8" fill="#FFFFFF"/>`
+          : "";
+
+      const EYE = "#231117";
+      const openEye = (cx, r = 2.7) => `<circle cx="${cx}" cy="48" r="${r}" fill="${EYE}"/><circle cx="${cx + 0.9}" cy="${47 - (r - 2.7)}" r="${(r * 0.33).toFixed(2)}" fill="#FFFFFF"/>`;
+      const happyEye = (cx) => `<path d="M${cx - 3.2} 49 Q${cx} 45.2 ${cx + 3.2} 49" fill="none" stroke="${EYE}" stroke-width="2.2" stroke-linecap="round"/>`;
+      const mouthW = isFem ? "2.2" : "2.4";
+      let eyesSvg, mouthSvg;
+      if (s.expression === "laugh") {
+        eyesSvg = happyEye(41) + happyEye(59);
+        mouthSvg = `<path d="M42 57 Q50 59 58 57 Q57 67 50 67 Q43 67 42 57 Z" fill="#7F1D1D"/><path d="M45 63.5 Q50 61 55 63.5 Q53 66.5 50 66.5 Q47 66.5 45 63.5 Z" fill="#F87171"/><path d="M43 57.4 Q50 59.2 57 57.4 L56.6 59 Q50 60.4 43.4 59 Z" fill="#FFFFFF"/>`;
+      } else if (s.expression === "wink") {
+        eyesSvg = openEye(41) + happyEye(59);
+        mouthSvg = `<path d="M43 59 Q51 63.5 58 56.5" fill="none" stroke="${EYE}" stroke-width="${mouthW}" stroke-linecap="round"/>`;
+      } else if (s.expression === "wow") {
+        eyesSvg = openEye(41, 3.3) + openEye(59, 3.3);
+        mouthSvg = `<ellipse cx="50" cy="60.5" rx="3.2" ry="4" fill="#7F1D1D"/>`;
+      } else if (s.expression === "calm") {
+        eyesSvg = happyEye(41) + happyEye(59);
+        mouthSvg = `<path d="M44 58.5 Q50 62.5 56 58.5" fill="none" stroke="${EYE}" stroke-width="${mouthW}" stroke-linecap="round"/>`;
+      } else {
+        eyesSvg = openEye(41) + openEye(59);
+        mouthSvg = `<path d="M43 58 Q50 64 57 58" fill="none" stroke="${EYE}" stroke-width="${mouthW}" stroke-linecap="round"/>`;
+      }
+      if (hasBeard && s.expression !== "laugh" && s.expression !== "wow") {
+        mouthSvg = s.expression === "wink"
+          ? `<path d="M44 59.5 Q51 64 57 58 Q50 60.8 44 59.5 Z" fill="#FFFFFF"/>`
+          : `<path d="M43.5 59 Q50 65.5 56.5 59 Q50 60.6 43.5 59 Z" fill="#FFFFFF"/>`;
+      }
+      const showLashes = s.expression === "smile" || s.expression === "wow";
+
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="w-full h-full block" aria-hidden="true">
-        <circle cx="50" cy="50" r="50" fill="${s.bg}"/>
+        ${sceneSvg}
+        ${accBehindSvg}
         ${hairBack}
-        <path d="M20 100 C22 77 35 72 50 72 C65 72 78 77 80 100 Z" fill="${s.shirt}"/>
-        <path d="M40 72 L50 83 L60 72" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.5"/>
         <rect x="44" y="63" width="12" height="13" rx="5" fill="${s.skin}"/>
-        ${s.hair !== "hijab" ? `<circle cx="${50 - faceRx - 1}" cy="49" r="5" fill="${s.skin}"/><circle cx="${50 + faceRx + 1}" cy="49" r="5" fill="${s.skin}"/>` : ""}
+        <ellipse cx="50" cy="68.5" rx="6" ry="2.6" fill="#000000" opacity="0.12"/>
+        ${outfitSvg}
+        ${accFrontSvg}
+        ${hairOverBody}
+        <circle cx="${50 - faceRx - 1}" cy="49" r="5" fill="${s.skin}"/><circle cx="${50 + faceRx + 1}" cy="49" r="5" fill="${s.skin}"/>
         <ellipse cx="50" cy="48" rx="${faceRx}" ry="${faceRy}" fill="${s.skin}"/>
         ${hairFront}
         ${eyebrowsSvg}
         ${beardSvg}
-        ${eyelashesSvg}
-        <circle cx="41" cy="48" r="2.7" fill="#231117"/>
-        <circle cx="59" cy="48" r="2.7" fill="#231117"/>
+        ${showLashes ? eyelashesSvg : ""}
+        ${eyesSvg}
+        <path d="M49 51.5 Q50.6 54.4 48.8 55" fill="none" stroke="#000000" stroke-opacity="0.16" stroke-width="1.4" stroke-linecap="round"/>
         <circle cx="35" cy="54" r="3" fill="#F43F5E" opacity="${isFem ? "0.26" : "0.15"}"/>
         <circle cx="65" cy="54" r="3" fill="#F43F5E" opacity="${isFem ? "0.26" : "0.15"}"/>
-        <path d="M43 58 Q50 64 57 58" fill="none" stroke="#231117" stroke-width="${isFem ? "2.2" : "2.4"}" stroke-linecap="round"/>
+        ${mouthSvg}
+        ${moustacheSvg}
         ${glassesSvg}
         ${hatSvg}
       </svg>`;
@@ -1358,7 +1476,8 @@
       questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
       players: {},
       answers: {},
-      wishes2027: {}
+      wishes2027: {},
+      kicked: {}
     };
 
     let localPlayer = {
@@ -1592,6 +1711,7 @@
       roomState.players = (raw.players && typeof raw.players === "object") ? raw.players : {};
       roomState.answers = (raw.answers && typeof raw.answers === "object") ? raw.answers : {};
       roomState.wishes2027 = (raw.wishes2027 && typeof raw.wishes2027 === "object") ? raw.wishes2027 : {};
+      roomState.kicked = (raw.kicked && typeof raw.kicked === "object") ? raw.kicked : {};
     }
 
     function persistLocalRoom() {
@@ -1781,6 +1901,31 @@
       }
     }
 
+    // Regia: rimuove un socio con profilo, risposte e meta 2027.
+    // Il segno in "kicked" dice al suo telefono di tornare alla schermata iniziale
+    // invece di ricreare il profilo da solo.
+    function kickPlayerAtomic(playerId) {
+      const updates = {};
+      updates[`players/${playerId}`] = null;
+      updates[`wishes2027/${playerId}`] = null;
+      updates[`kicked/${playerId}`] = Date.now();
+      Object.keys(roomState.answers || {}).forEach((q) => {
+        if (roomState.answers[q] && roomState.answers[q][playerId]) {
+          updates[`answers/${q}/${playerId}`] = null;
+          delete roomState.answers[q][playerId];
+        }
+      });
+      delete roomState.players[playerId];
+      if (roomState.wishes2027) delete roomState.wishes2027[playerId];
+      if (!roomState.kicked) roomState.kicked = {};
+      roomState.kicked[playerId] = updates[`kicked/${playerId}`];
+      if (isFirebaseActive && firebaseDb) {
+        firebaseDb.ref(FIREBASE_ROOM_PATH).update(updates);
+      } else {
+        persistLocalRoom();
+      }
+    }
+
     function writeAnswerAtomic(qIndex, playerId, answerObj) {
       if (!roomState.answers[qIndex]) roomState.answers[qIndex] = {};
       roomState.answers[qIndex][playerId] = answerObj;
@@ -1808,6 +1953,7 @@
       roomState.players = {};
       roomState.answers = {};
       roomState.wishes2027 = {};
+      roomState.kicked = {};
 
       if (isFirebaseActive && firebaseDb) {
         firebaseDb.ref(FIREBASE_ROOM_PATH).set(roomState);
@@ -2112,6 +2258,16 @@
         return;
       }
 
+      if (!roomState.players[localPlayer.id] && roomState.kicked && roomState.kicked[localPlayer.id]) {
+        clearLocalPlayer();
+        const nameInput = document.getElementById("player-name-input");
+        if (nameInput) nameInput.value = "";
+        if (currentView !== "organizer") {
+          showToast("La regia ti ha rimosso dalla partita. Puoi rientrare con un nuovo nome.", "info");
+        }
+        return;
+      }
+
       if (!roomState.players[localPlayer.id] && localPlayer.name && localPlayer.sessionId === currentRoomSession) {
         writePlayerAtomic({
           id: localPlayer.id,
@@ -2193,7 +2349,7 @@
         </div>
 
         <div>
-          <p class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-500 mb-1">Colore Capelli / Hijab</p>
+          <p class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-500 mb-1">Colore Capelli</p>
           ${renderColorRow("hairColorIdx", AVATAR_HAIR_COLORS, s.hairColorIdx)}
         </div>
 
@@ -2213,15 +2369,26 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
-          <div>
-            <p class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-500 mb-1">Maglietta</p>
-            ${renderColorRow("shirtIdx", AVATAR_SHIRTS, s.shirtIdx)}
-          </div>
-          <div>
-            <p class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-500 mb-1">Sfondo</p>
-            ${renderColorRow("bgIdx", AVATAR_BGS, s.bgIdx)}
-          </div>
+        <div>
+          <p class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-500 mb-1">Espressione</p>
+          ${renderPillRow("expression", AVATAR_EXPRESSIONS, s.expression)}
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-500 mb-1">Vestiti</p>
+          ${renderPillRow("outfit", AVATAR_OUTFITS, s.outfit)}
+          ${renderColorRow("shirtIdx", AVATAR_SHIRTS, s.shirtIdx)}
+        </div>
+
+        <div>
+          <p class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-500 mb-1">Accessorio da trekking</p>
+          ${renderPillRow("accessory", AVATAR_ACCESSORIES, s.accessory)}
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-display font-extrabold uppercase tracking-wider text-slate-500 mb-1">Sfondo</p>
+          ${renderPillRow("scene", AVATAR_SCENES, s.scene)}
+          ${s.scene === "solid" ? renderColorRow("bgIdx", AVATAR_BGS, s.bgIdx) : ""}
         </div>
       `;
     }
@@ -2254,7 +2421,11 @@
         glasses: Math.random() < 0.38 ? pick(AVATAR_GLASSES.filter((g) => g.id !== "none")).id : "none",
         beard: gender === "f" ? "none" : (Math.random() < 0.4 ? pick(AVATAR_BEARDS.filter((b) => b.id !== "none")).id : "none"),
         shirtIdx: Math.floor(Math.random() * AVATAR_SHIRTS.length),
-        bgIdx: Math.floor(Math.random() * AVATAR_BGS.length)
+        bgIdx: Math.floor(Math.random() * AVATAR_BGS.length),
+        expression: pick(AVATAR_EXPRESSIONS).id,
+        outfit: pick(AVATAR_OUTFITS).id,
+        accessory: Math.random() < 0.7 ? pick(AVATAR_ACCESSORIES.filter((a) => a.id !== "none")).id : "none",
+        scene: pick(AVATAR_SCENES).id
       };
       localPlayer.avatar = encodeCustomAvatar(customAvatarState);
       SoundFX.playPop();
@@ -3048,8 +3219,9 @@
                <p class="text-xs font-display font-bold uppercase tracking-wider text-slate-500">Soci in Lobby (${totalP})</p>
                <div class="flex flex-wrap gap-2">
                  ${sorted.map((p) => `
-                   <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stonebg border border-cardborder text-xs font-bold text-tq-ink">
+                   <span class="inline-flex items-center gap-1.5 pl-3 pr-1 py-1 rounded-full bg-stonebg border border-cardborder text-xs font-bold text-tq-ink">
                      ${renderAvatarHTML(p.avatar, "w-5 h-5")}<span>${escapeHtml(p.name)}</span>
+                     <button type="button" onclick="confirmKickPlayer('${p.id}')" title="Rimuovi ${escapeHtml(p.name)}" aria-label="Rimuovi ${escapeHtml(p.name)}" class="w-6 h-6 inline-flex items-center justify-center rounded-full text-slate-400 hover:bg-red-100 hover:text-tq-err transition">✕</button>
                    </span>
                  `).join("")}
                </div>
@@ -3070,9 +3242,6 @@
           controls.innerHTML = `
             <button onclick="regiaRevealAnswer()" class="px-5 py-3 rounded-xl bg-tq-forest hover:bg-tq-pine text-white font-display font-extrabold uppercase text-xs sm:text-sm shadow-md transition">
               3. Chiudi e Mostra Soluzione ✅
-            </button>
-            <button onclick="regiaOpenLobby()" class="px-3.5 py-3 rounded-xl bg-stonebg hover:bg-cardborder text-slate-700 font-bold text-xs transition">
-              1. Apri Lobby
             </button>
           `;
         } else {
@@ -3134,7 +3303,7 @@
 
             ${q.note ? `
               <div class="p-3.5 rounded-2xl bg-tq-sage/65 border border-tq-pine/20 text-xs text-slate-700">
-                <strong class="text-tq-forest">🌿 Lo sapevi? (Nota Tre Quinti):</strong> ${escapeHtml(q.note)}
+                <strong class="text-tq-forest">🌿 Lo sapevi?</strong> ${escapeHtml(q.note)}
               </div>` : ""}
           </div>
         `;
@@ -3161,9 +3330,6 @@
           </button>
           <button onclick="fireConfetti(160)" class="px-4 py-2.5 rounded-xl bg-tq-amber hover:bg-tq-amberHover text-white font-display font-bold text-xs sm:text-sm transition">
             🎉 Coriandoli
-          </button>
-          <button onclick="regiaOpenLobby()" class="px-4 py-2.5 rounded-xl bg-stonebg hover:bg-cardborder text-tq-ink font-bold text-xs sm:text-sm transition">
-            ↺ Torna in Lobby
           </button>
         `;
         const top3 = sorted.slice(0, 3);
@@ -3192,7 +3358,7 @@
       if (!tbody) return;
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Nessun partecipante connesso.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Nessun partecipante connesso.</td></tr>`;
         return;
       }
 
@@ -3228,6 +3394,9 @@
             <td class="py-3 px-4 text-center">${statusHtml}</td>
             <td class="py-3 px-4 text-center font-bold text-emerald-700">${p.correctCount}/${roomState.questions.length}</td>
             <td class="py-3 px-4 text-right font-display font-black text-tq-forest">${p.score} pt</td>
+            <td class="py-3 px-2 text-right">
+              <button type="button" onclick="confirmKickPlayer('${p.id}')" title="Rimuovi ${escapeHtml(p.name)}" aria-label="Rimuovi ${escapeHtml(p.name)}" class="w-8 h-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-tq-err transition">🗑️</button>
+            </td>
           </tr>
         `;
       }).join("");
@@ -3258,6 +3427,20 @@
       downloadTextFile(csv, "classifica_tre_quinti_quiz_2026.csv", "text/csv;charset=utf-8;");
       showToast("Risultati esportati in CSV!", "success");
     }
+
+    function confirmKickPlayer(playerId) {
+      const p = roomState.players[playerId];
+      if (!p) return;
+      openConfirmModal(
+        "Rimuovi socio",
+        `Vuoi rimuovere "${p.name}"? Verranno cancellati il profilo, tutte le sue risposte e la sua meta 2027. Il suo telefono tornerà alla schermata iniziale.`,
+        () => {
+          kickPlayerAtomic(playerId);
+          showToast(`${p.name} rimosso dalla partita.`, "success");
+        }
+      );
+    }
+    window.confirmKickPlayer = confirmKickPlayer;
 
     function confirmResetMatch() {
       openConfirmModal(
